@@ -40,6 +40,7 @@
 #define HOLD_DELAY0		10e-3		/* 1st measurement (s) */
 #define HOLD_DELAY1		62e-6		/* same frequency (s) */
 #define HOLD_DELAY2		250e-6		/* new frequency (s) */
+#define WAKE_DELAY		2000		/* DDS wake-up before scan (us) */
 #define SWITCH_DELAY		0.25		/* s */
 
 #define SQRT2	1.41421356237309504880168872420969807856967187537694

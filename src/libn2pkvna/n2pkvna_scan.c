@@ -22,6 +22,7 @@
 #include <math.h>
 #include <stdlib.h>
 #include <string.h>
+#include <unistd.h>
 
 #include "n2pkvna_internal.h"
 
@@ -80,6 +81,22 @@ int n2pkvna_scan(n2pkvna_t *vnap, double f0, double ff,
     if (_n2pkvna_flush_input(vnap) == -1) {
 	goto error;
     }
+
+    /*
+     * Both DDS chips are powered down between scans.  When they are
+     * woken directly at the start frequency, now and then one of them
+     * starts one reference clock period after the other.  The phase
+     * accumulators run on from there, so the whole scan is rotated by
+     * 360 degrees * f0 / f_reference on both detectors (11.5 degrees
+     * at 5 MHz with a 156.25 MHz clock), about once in 150-250 scans.
+     * Wake them at the lowest frequency first: a slip of one clock
+     * period is then negligible, and the step to the start frequency
+     * is loaded into both running chips by the same FQ_UD pulse.
+     */
+    if (_n2pkvna_set_dds(vnap, false, 0.0, 1, 1, 0) == -1) {
+	goto error;
+    }
+    (void)usleep(WAKE_DELAY);
 
     /*
      * Set DDS for the first measurement to prime the pipeline.  Throughout
